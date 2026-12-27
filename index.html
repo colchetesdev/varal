@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varal: a hora certa de estender a roupa</title>
+<meta name="description" content="Veja até que horas estender e quando recolher a roupa na sua cidade, conforme a previsão de hoje.">
+<meta name="theme-color" content="#8FD3FF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%238FD3FF'/%3E%3Cpath d='M0 18H80' stroke='%2314257A' stroke-width='4'/%3E%3Cpath d='M20 18H60V66H20Z' fill='%23fff'/%3E%3Cpath d='M20 52H60' stroke='%232447D6' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--anil:#14257A;--azul:#2447D6;--sol:#FFC928;--ceu:#8FD3FF;--lado:clamp(20px,4vw,48px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--anil);font:500 18px/1.4 Gabarito,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--anil)}a:hover{color:var(--azul)}
+:focus-visible{outline:3px solid var(--anil);outline-offset:3px}
+.pagina{min-height:100vh;display:flex;flex-direction:column;background:var(--ceu);transition:background .4s}
+.pagina.nublado{--ceu:#B7C6DA}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px 24px;padding:28px var(--lado) 0}
+.marca{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:46px}
+.busca{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.busca input{width:240px;height:46px;padding:0 16px;border:2px solid var(--anil);border-radius:6px;background:#fff}
+.contorno{min-height:46px;padding:0 16px;border:2px solid var(--anil);border-radius:6px;background:transparent;font-weight:700}
+.sugestoes{position:absolute;z-index:5;top:100%;left:0;right:0;margin:6px 0 0;padding:6px;list-style:none;background:#fff;border:2px solid var(--anil);border-radius:6px}
+.sugestoes button{display:block;width:100%;min-height:46px;padding:6px 10px;border:0;border-radius:4px;background:none;text-align:left;line-height:1.2}
+.sugestoes button:hover,.sugestoes button:focus-visible{background:#DDF1FF}
+.sugestoes p{margin:0;padding:10px}
+.topo{padding:36px var(--lado) 0}
+h1{margin:0;font-size:clamp(40px,7.4vw,100px);line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h1 span{display:block}
+.escolhas{display:flex;flex-wrap:wrap;gap:18px 48px;margin-top:28px}
+.escolhas>div{display:flex;flex-wrap:wrap;gap:8px}
+#roupas button[aria-pressed=true]{background:var(--anil);color:#fff}
+#dias{gap:8px 24px}
+#dias button{min-height:46px;padding:0;border:0;border-bottom:4px solid transparent;background:none;font-weight:700}
+#dias button[aria-pressed=true]{border-color:var(--anil)}
+.rolagem{overflow-x:auto;margin-top:28px}
+.varal{position:relative;min-width:900px;padding:0 var(--lado) 28px}
+.corda{position:absolute;left:0;top:14px;width:100%;height:60px;overflow:visible}
+.horas{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));margin:0;padding:0;list-style:none;text-align:center}
+.cena{position:relative;height:200px}
+.cena svg{display:block;width:100%;height:116px}
+.cena .lencol{width:101%;height:134px}
+.cena .chuva{position:absolute;left:0;bottom:14px;height:100px}
+.peca{transform-origin:50% 0;animation:balanco 2.6s ease-in-out infinite alternate}
+@keyframes balanco{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.hora{display:inline-block;padding:0 10px;border-radius:4px;font-size:20px;font-weight:800}
+.marcada .hora{background:var(--anil);color:#fff}
+.passou .numeros{opacity:.72}
+.pct{font-size:15px}
+.aviso{min-height:36px;margin-top:4px;font-size:15px;font-weight:700;line-height:1.15}
+.varal>p{position:sticky;left:var(--lado);width:max-content;margin:2px 0 0;font-size:16px}
+.base{flex-grow:1;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:36px var(--lado) 32px;background:#fff}
+.porque{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px 64px}
+.porque>div{flex:1 1 300px;max-width:640px}
+h2{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.porque p{margin:0;font-size:20px;line-height:1.45}
+.zap,.principal{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border:0;border-radius:6px;background:var(--sol);font-size:19px;font-weight:800;text-decoration:none}
+.zap:hover{color:var(--anil);background:#FFD75C}
+footer{font-size:15px}
+.recado{padding:36px var(--lado) 64px;flex-grow:1}
+.recado p{max-width:32em;margin:20px 0 28px;font-size:21px}
+@media (max-width:640px){
+  header{padding-top:20px}.busca{width:100%}.busca label{width:100%;margin-bottom:-4px}.busca input{flex:1 1 150px;width:auto;min-width:0}
+  .topo,.recado{padding-top:28px}
+}
+@media (prefers-reduced-motion:reduce){.peca{animation:none}.pagina{transition:none}}
+</style>
+</head>
+<body>
+<div class="pagina" id="pagina">
+  <header>
+    <div class="marca">Varal</div>
+    <form class="busca" id="busca" role="search">
+      <label for="cidade">Sua cidade</label>
+      <input id="cidade" type="text" autocomplete="off" placeholder="Digite a cidade">
+      <button type="button" class="contorno" id="local">Usar onde estou</button>
+      <ul class="sugestoes" id="sugestoes" aria-label="Cidades encontradas" hidden></ul>
+    </form>
+  </header>
+
+  <main id="recado" class="recado" aria-live="polite">
+    <h1 id="recadoTitulo">Onde fica o seu varal?</h1>
+    <p id="recadoTexto">Digite a cidade e veja até que horas dá para estender a roupa hoje.</p>
+    <button type="button" class="principal" id="denovo" hidden>Tentar de novo</button>
+  </main>
+
+  <main id="previsao" hidden style="display:flex;flex-direction:column;flex-grow:1">
+    <section class="topo">
+      <h1 aria-live="polite"><span id="linha1"></span><span id="linha2"></span></h1>
+      <div class="escolhas">
+        <div id="roupas" role="group" aria-label="O que vai estender"></div>
+        <div id="dias" role="group" aria-label="Dia"></div>
+      </div>
+    </section>
+    <section class="rolagem" id="rolagem" aria-label="Varal hora a hora" tabindex="0">
+      <div class="varal">
+        <svg class="corda" aria-hidden="true" viewBox="0 0 1400 60" preserveAspectRatio="none"><path d="M0 2 Q700 78 1400 2" fill="none" stroke="#14257A" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+        <ol class="horas" id="horas"></ol>
+        <p>% é a chance de chuva em cada hora.</p>
+      </div>
+    </section>
+    <section class="base">
+      <div class="porque">
+        <div><h2 id="porqueTitulo">Por que esse horário</h2><p id="motivo"></p></div>
+        <a class="zap" id="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+      </div>
+      <footer>Previsão: <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>). O tempo de secagem é uma estimativa.</footer>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+/* ---------- Ajustes: mexa aqui para calibrar ---------- */
+const ROUPAS = [
+  // agua = quanto precisa evaporar, em mm. Aumente se a roupa ainda sair úmida.
+  { id: 'camiseta', nome: 'Camisetas', um: 'a camiseta', agua: 1.4 },
+  { id: 'toalha',   nome: 'Toalhas',   um: 'a toalha',   agua: 2.4 },
+  { id: 'jeans',    nome: 'Jeans',     um: 'o jeans',    agua: 2.8 },
+  { id: 'lencol',   nome: 'Lençóis',   um: 'o lençol',   agua: 1.2 }
+];
+const CHANCE_DE_CHUVA = 50;   // % a partir da qual a hora conta como chuvosa
+const CHUVA_MM = 0.3;         // ou esta quantidade prevista, com chance de 30% ou mais
+const PRIMEIRA = 6, ULTIMA = 19;
+const VALIDADE = 30 * 60 * 1000;  // busca a previsão de novo depois de 30 min
+
+/* ---------- Cálculo (sem tela, fácil de testar) ---------- */
+// A Open-Meteo dá chuva e evaporação da hora ANTERIOR: o valor das 10h cobre das 9h às 10h.
+// Por isso a hora h daqui usa o índice h + 1.
+function lerDia(api, dia) {
+  const H = api.hourly, base = dia * 24;
+  const v = (lista, h) => { const x = lista[base + h + 1]; return x == null ? null : x; };
+  const minutos = (iso) => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return h * 60 + m; };
+  const horas = [];
+  for (let h = 0; h < 24; h++) {
+    const chance = v(H.precipitation_probability, h), mm = v(H.precipitation, h), seca = v(H.et0_fao_evapotranspiration, h);
+    horas.push({ h, chance, seca: seca || 0, chove: (chance || 0) >= CHANCE_DE_CHUVA || ((mm || 0) >= CHUVA_MM && (chance == null || chance >= 30)) });
+  }
+  return { horas, nasce: Math.ceil(minutos(api.daily.sunrise[dia]) / 60), poe: Math.floor(minutos(api.daily.sunset[dia]) / 60) };
+}
+
+function planejar(dia, agua, agora) {   // agora = hora atual se for hoje, senão null
+  const ini = Math.max(PRIMEIRA, dia.nasce, agora == null ? 0 : agora);
+  const fim = Math.min(ULTIMA, dia.poe);
+  const soma = (a, b) => { let s = 0; for (let h = a; h < b; h++) s += dia.horas[h].seca; return s; };
+  let melhor = null, secas = 0;
+  for (let a = ini; a < fim; a++) {
+    if (dia.horas[a].chove) continue;
+    let b = a; while (b < fim && !dia.horas[b].chove) b++;
+    secas += b - a;
+    const porChuva = b < fim;
+    const recolher = porChuva ? b - 1 : b;      // uma hora de folga antes da chuva
+    let limite = null;
+    for (let s = a; s < recolher; s++) if (soma(s, recolher) >= agua) limite = s;
+    if (limite != null) {
+      const total = soma(a, recolher);
+      let falta = agua, dura = 0;   // tempo para quem estende no último horário
+      for (let h = limite; h < recolher; h++) { const x = dia.horas[h].seca; if (x >= falta) { dura += falta / x; break; } falta -= x; dura++; }
+      if (!melhor || total > melhor.total) melhor = { inicio: a, limite, recolher, porChuva, chuvaAs: b, chance: porChuva ? dia.horas[b].chance : null, dura: Math.max(1, Math.round(dura)), total, espera: a > ini };
+    }
+    a = b;
+  }
+  if (melhor) return Object.assign({ ok: true }, melhor);
+  const motivo = ini >= fim ? 'tarde' : secas === 0 ? 'chuva' : dia.horas.slice(ini, fim).some((x) => x.chove) ? 'intervalo' : agora != null && agora > dia.nasce + 2 ? 'tarde' : 'fraco';
+  return { ok: false, motivo };
+}
+
+const NOMES = ['hoje', 'amanhã', 'depois de amanhã'];
+const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
+
+function frases(planos, d, roupa, agora) {
+  const p = planos[d];
+  if (p.ok) {
+    let l1;
+    if (p.limite === p.inicio) l1 = d === 0 && agora === p.inicio ? 'Estenda agora.' : 'Estenda às ' + p.inicio + 'h.';
+    else l1 = p.espera ? 'Estenda entre ' + p.inicio + 'h e ' + p.limite + 'h.' : 'Estenda até as ' + p.limite + 'h.';
+    let m = p.espera ? 'Espere a chuva passar. ' : '';
+    m += 'Quem estende às ' + p.limite + 'h espera cerca de ' + p.dura + (p.dura === 1 ? ' hora' : ' horas') + ' até ' + roupa.um + ' secar. ';
+    m += p.porChuva ? 'A chuva pode chegar às ' + p.chuvaAs + 'h' + (p.chance != null ? ' (' + p.chance + '% de chance)' : '') + ', então há uma hora de folga para recolher.'
+      : 'Não há chuva forte à vista, mas depois das ' + p.recolher + 'h o sol se põe e o sereno umedece tudo de novo.';
+    return { l1, l2: 'Recolha antes das ' + p.recolher + 'h.', titulo: 'Por que esse horário', motivo: m };
+  }
+  const T = {
+    tarde: ['Hoje não dá mais.', 'O que resta do dia não basta para secar.'],
+    chuva: ['Não estenda.', 'A chuva não dá trégua enquanto há sol.'],
+    intervalo: ['Não estenda.', 'Os intervalos sem chuva são curtos demais para secar.'],
+    fraco: ['Não estenda.', 'O dia está úmido ou fechado demais para secar até o pôr do sol.']
+  }[p.motivo];
+  const outro = planos.findIndex((x, i) => i !== d && x.ok);
+  const l2 = outro >= 0 ? 'Melhor ' + NOMES[outro] + '.' : 'Seque dentro de casa.';
+  return { l1: T[0], l2, titulo: 'Por que não', motivo: T[1] + (outro >= 0 ? ' ' + maiuscula(NOMES[outro]) + ', dá para estender até as ' + planos[outro].limite + 'h.' : ' Nenhum dos três dias tem uma janela boa.') };
+}
+
+/* ---------- Tela ---------- */
+const $ = (id) => document.getElementById(id);
+const guarda = {
+  ler(k) { try { return JSON.parse(localStorage.getItem('varal.' + k)); } catch (e) { return null; } },
+  gravar(k, v) { try { localStorage.setItem('varal.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const estado = { cidade: guarda.ler('cidade'), roupa: guarda.ler('roupa') || 'toalha', dia: 0, api: null, buscadoEm: 0 };
+if (!ROUPAS.some((r) => r.id === estado.roupa)) estado.roupa = 'toalha';
+
+const COR = ['#FFFFFF', '#2447D6', '#FFC928', '#FF7A66'], FAIXA = ['#2447D6', '#FFFFFF', '#FFFFFF', '#FFFFFF'], BRIM = ['#2447D6', '#3E6BE0', '#1B2F9E'];
+const peca = (corpo, i) => `<svg class="peca" viewBox="0 0 80 104" style="animation-delay:${-i * 0.45}s">${corpo}</svg>`;
+const DESENHO = {
+  camiseta: (i) => peca(`<path d="M22 7L33 3Q40 13 47 3L58 7L77 24L67 36L60 30V82H20V30L13 36L3 24Z" fill="${COR[i % 4]}"/><path d="M24 0h5v14h-5zM51 0h5v14h-5z" fill="#14257A"/>`, i),
+  toalha: (i) => peca(`<path d="M10 4H70V92H10Z" fill="${COR[i % 4]}"/><path d="M10 70H70M10 78H70" stroke="${FAIXA[i % 4]}" stroke-width="4"/><path d="M14 92v6M22 92v6M30 92v6M38 92v6M46 92v6M54 92v6M62 92v6" stroke="${COR[i % 4]}" stroke-width="3"/><path d="M16 0h5v14h-5zM59 0h5v14h-5z" fill="#14257A"/>`, i),
+  jeans: (i) => peca(`<path d="M20 4H60L67 100H46L40 40L34 100H13Z" fill="${BRIM[i % 3]}"/><path d="M19 13H61M40 13V32M24 13Q25 23 18 25M56 13Q55 23 62 25" fill="none" stroke="#FFC928" stroke-width="1.6"/><path d="M24 0h5v13h-5zM51 0h5v13h-5z" fill="#14257A"/>`, i),
+  lencol: () => '<svg class="lencol" viewBox="0 0 80 104" preserveAspectRatio="none"><path d="M0 4H80V94Q60 104 40 94T0 94Z" fill="#fff"/><path d="M22 16Q18 50 24 90M58 16Q62 50 56 90" fill="none" stroke="#C9DDF2" stroke-width="2"/><path d="M37 0h5v14h-5z" fill="#14257A"/></svg>'
+};
+const PREGADOR = '<svg viewBox="0 0 80 104"><path d="M37 0h6v16h-6z" fill="#14257A"/></svg>';
+const CHUVA = '<svg class="chuva" viewBox="0 0 80 100"><path d="M18 8l-5 16M44 2l-5 16M70 12l-5 16M30 36l-5 16M58 40l-5 16M16 66l-5 16M44 70l-5 16M72 68l-5 16" stroke="#2447D6" stroke-width="4" stroke-linecap="round"/></svg>';
+
+function horaLocal() { return new Date(Date.now() + estado.api.utc_offset_seconds * 1000).getUTCHours(); }
+
+function desenhar(rolar) {
+  const agora = horaLocal();
+  const roupa = ROUPAS.find((r) => r.id === estado.roupa);
+  const dias = [0, 1, 2].map((d) => lerDia(estado.api, d));
+  const planos = dias.map((x, d) => planejar(x, roupa.agua, d === 0 ? agora : null));
+  const p = planos[estado.dia], f = frases(planos, estado.dia, roupa, agora);
+
+  $('recado').hidden = true; $('previsao').hidden = false;
+  $('pagina').classList.toggle('nublado', !p.ok && p.motivo !== 'tarde');
+  $('linha1').textContent = f.l1; $('linha2').textContent = f.l2;
+  $('porqueTitulo').textContent = f.titulo; $('motivo').textContent = f.motivo;
+
+  botoes('roupas', ROUPAS.map((r) => ({ texto: r.nome, on: r.id === roupa.id, classe: 'contorno', ir() { estado.roupa = r.id; guarda.gravar('roupa', r.id); } })));
+  botoes('dias', NOMES.map((n, i) => ({ texto: maiuscula(n), on: i === estado.dia, classe: '', ir() { estado.dia = i; } })));
+
+  let html = '';
+  for (let h = PRIMEIRA, i = 0; h <= ULTIMA; h++, i++) {
+    const x = dias[estado.dia].horas[h], t = (i + 0.5) / 14;
+    const tem = p.ok && h >= p.inicio && h < p.recolher;
+    const aviso = !p.ok ? '' : h === p.limite ? 'Último horário' : h === p.recolher ? 'Hora de recolher' : p.espera && h === p.inicio ? 'Já pode estender' : '';
+    const classe = [aviso && 'marcada', estado.dia === 0 && h < agora && 'passou'].filter(Boolean).join(' ');
+    html += `<li class="${classe}"><div class="cena" aria-hidden="true" style="padding-top:${Math.round(10 + 152 * t * (1 - t))}px">${tem ? DESENHO[roupa.id](i) : PREGADOR}${x.chove ? CHUVA : ''}</div><div class="numeros"><span class="hora">${h}h</span><div class="pct">${x.chance == null ? 'sem dado' : x.chance + '%'}</div></div><div class="aviso">${aviso}</div></li>`;
+  }
+  $('horas').innerHTML = html;
+
+  const link = /^https?:/.test(location.protocol) ? ' ' + location.origin + location.pathname : '';
+  const onde = estado.cidade.aqui ? '' : ' em ' + estado.cidade.nome;
+  $('zap').href = 'https://wa.me/?text=' + encodeURIComponent('Varal ' + NOMES[estado.dia] + onde + ': ' + f.l1 + ' ' + f.l2 + link);
+  if (rolar) { const alvo = $('horas').children[p.ok ? p.inicio - PRIMEIRA : 0]; $('rolagem').scrollLeft = Math.max(0, alvo.offsetLeft - 20); }
+}
+
+function botoes(id, lista) {
+  const cx = $(id);
+  if (!cx.children.length) lista.forEach(() => { const b = document.createElement('button'); b.type = 'button'; cx.append(b); });
+  lista.forEach((x, i) => { const b = cx.children[i]; b.textContent = x.texto; b.className = x.classe; b.setAttribute('aria-pressed', x.on); b.onclick = () => { x.ir(); desenhar(true); }; });
+}
+
+function recado(titulo, texto, tentar) {
+  $('previsao').hidden = true; $('recado').hidden = false; $('pagina').classList.remove('nublado');
+  $('recadoTitulo').textContent = titulo; $('recadoTexto').textContent = texto;
+  $('denovo').hidden = !tentar;
+}
+
+/* ---------- Dados ---------- */
+let pedido = 0;
+async function carregar() {
+  const n = ++pedido, c = estado.cidade;
+  $('cidade').value = c.nome;
+  recado('Olhando o céu.', 'Buscando a previsão de ' + (c.aqui ? 'onde você está' : c.nome) + '.');
+  const q = new URLSearchParams({ latitude: c.lat, longitude: c.lon, hourly: 'precipitation_probability,precipitation,et0_fao_evapotranspiration', daily: 'sunrise,sunset', timezone: 'auto', forecast_days: 3 });
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q);
+    if (n !== pedido) return;
+    if (r.status === 429) return recado('Limite de consultas atingido.', 'O serviço de previsão tem uma cota gratuita por conexão. Tente mais tarde ou troque de rede.', true);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const api = await r.json();
+    if (n !== pedido) return;
+    estado.api = api; estado.buscadoEm = Date.now(); estado.dia = 0;
+    desenhar(true);
+  } catch (e) {
+    if (n === pedido) recado('A previsão não carregou.', 'Confira a sua internet e tente de novo.', true);
+  }
+}
+
+async function buscarCidades(nome) {
+  const q = new URLSearchParams({ name: nome, count: 6, language: 'pt', format: 'json' });
+  const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + q);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const lista = (await r.json()).results || [];
+  return lista.sort((a, b) => (b.country_code === 'BR') - (a.country_code === 'BR'))
+    .map((x) => ({ nome: x.name, detalhe: [x.admin1, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude }));
+}
+
+function escolher(c) {
+  clearTimeout(espera); busca++;
+  $('sugestoes').hidden = true;
+  estado.cidade = { nome: c.nome, lat: c.lat, lon: c.lon, aqui: !!c.aqui };
+  guarda.gravar('cidade', estado.cidade);
+  carregar();
+}
+
+let espera, busca = 0;
+async function sugerir(abrirPrimeira) {
+  clearTimeout(espera);
+  const nome = $('cidade').value.trim(), n = ++busca, ul = $('sugestoes');
+  if (nome.length < 2) { ul.hidden = true; return; }
+  let lista = null;
+  try { lista = await buscarCidades(nome); } catch (e) {}
+  if (n !== busca) return;
+  if (abrirPrimeira && lista && lista.length) return escolher(lista[0]);
+  ul.replaceChildren();
+  if (!lista || !lista.length) {
+    const li = document.createElement('li'), p = document.createElement('p');
+    p.setAttribute('role', 'status');
+    p.textContent = lista ? 'Nenhuma cidade com esse nome. Confira a grafia.' : 'A busca não respondeu. Confira a sua internet.';
+    li.append(p); ul.append(li);
+  } else lista.forEach((c) => {
+    const li = document.createElement('li'), b = document.createElement('button'), forte = document.createElement('strong');
+    b.type = 'button'; forte.textContent = c.nome; b.append(forte, document.createElement('br'), c.detalhe);
+    b.onclick = () => escolher(c); li.append(b); ul.append(li);
+  });
+  ul.hidden = false;
+}
+
+$('cidade').addEventListener('input', () => { clearTimeout(espera); busca++; espera = setTimeout(sugerir, 350); });
+$('cidade').addEventListener('focus', (e) => e.target.select());
+$('busca').addEventListener('submit', (e) => { e.preventDefault(); sugerir(true); });
+$('busca').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('sugestoes').hidden = true; $('cidade').focus(); } });
+document.addEventListener('click', (e) => { if (!$('busca').contains(e.target)) $('sugestoes').hidden = true; });
+$('denovo').onclick = () => estado.cidade ? carregar() : $('cidade').focus();
+$('local').onclick = () => {
+  const falhou = () => recado('Não achei a sua localização.', 'Permita o acesso no navegador ou digite a cidade no campo acima.');
+  if (!navigator.geolocation) return falhou();
+  navigator.geolocation.getCurrentPosition(
+    // duas casas decimais: precisão de cerca de 1 km, suficiente para a previsão
+    (g) => escolher({ nome: 'Onde estou', aqui: true, lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) }),
+    falhou, { timeout: 10000, maximumAge: 600000 });
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && estado.api && Date.now() - estado.buscadoEm > VALIDADE) carregar(); });
+
+if (estado.cidade) carregar();
+</script>
+</body>
+</html>
